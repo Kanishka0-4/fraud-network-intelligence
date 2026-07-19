@@ -12,7 +12,7 @@ venv/
 
 # Raw and processed data
 data/raw/*.csv
-data/processed/*.csv
+
 
 # Model artefacts
 models/
