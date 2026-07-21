@@ -26,5 +26,6 @@ models/
 # OS
 .DS_Store
 Thumbs.db
+*.db
 
 data/benchmark/*.csv

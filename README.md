@@ -1,170 +1,75 @@
-# Fraud Network Intelligence
+# Fraud Network Intelligence Platform
 
-An intelligent fraud investigation system for identifying coordinated fraud networks from cybercrime complaint data.
+An intelligent fraud investigation platform for identifying and analyzing coordinated fraud networks from cybercrime complaint data. 
 
-The project transforms unstructured complaint narratives into structured fraud intelligence by extracting fraud-related entities, connecting complaints through shared infrastructure, detecting coordinated fraud networks, and assigning explainable investigative risk scores.
+The project transforms unstructured complaint narratives into structured, linked fraud intelligence by parsing suspicous infrastructure (phones, UPIs, bank accounts, and URLs), constructing graph-based networks, and presenting them in a premium glassmorphic investigator dashboard with Gemini AI-generated summaries and case briefs.
 
-## Overview
+---
 
-Traditional fraud analysis often examines complaints individually. However, multiple complaints may actually belong to the same coordinated fraud operation through shared infrastructure such as:
+## Architecture & Features
 
-- Phone numbers
-- UPI IDs
-- Bank accounts
-- URLs
+1. **Unified Graph Processing Pipeline (`src/pipeline.py`)**:
+   - Parses phone numbers, UPI IDs, bank accounts, and URLs using regex and sanitization rules.
+   - Leverages **Gemini API** (`gemini-3.5-flash`) for category classification, impersonated authority extraction, and on-demand complaint summaries.
+   - Builds real-time connectivity graphs (using NetworkX) to group complaints with shared infrastructure.
+   - Computes prioritize risk scoring (scoring from 0 to 100) categorization into `LOW`, `MEDIUM`, `HIGH`, or `CRITICAL` risk networks.
+   
+2. **REST Web Server (`src/main.py`)**:
+   - Built with **FastAPI** to serve the single-page application and expose network analytical endpoints.
+   - `/api/dashboard/stats`: Returns aggregated platform metrics (total loss, cases, networks, entities).
+   - `/api/networks`: Lists detected fraud networks.
+   - `/api/networks/{id}`: Detailed view of a network (risk explanation, connected complaints, shared entities).
+   - `/api/complaints/{id}`: Complaint detail API with on-demand generated and cached AI Case Briefs.
+   - `/api/complaints/ingest`: Processes single complaint text inputs.
+   - `/api/complaints/upload`: Bulk CSV processing pipeline.
 
-This project uses entity extraction and graph-based analysis to identify these hidden relationships.
+3. **Investigator Dashboard (`static/`)**:
+   - **Main Dashboard**: Metric KPI counters, category distribution graphs, and a real-time table of recent complaints with multi-field searching (filtering by ID, category, or location) and a Delete action.
+   - **Network Explorer**: Interactive D3.js force-directed graph depicting top multi-complaint coordination rings. Clicking nodes reveals narrative descriptions and their individual AI Case Brief popup cards.
+   - **Geospatial map**: Leaflet.js interactive maps showing geospatial clustering of cases based on location narratives.
+   - **Investigation Queue**: Tabular list of fraud clusters sorted by risk score. Displays AI operational patterns, freeze actions, and sub-graphs inside slide-out drawers.
+   - **Ingest Form**: Web interface for submitting new narratives or uploading bulk CSV datasets.
 
-### Pipeline
+---
 
-Complaint Narratives
-        ↓
-Entity Extraction
-        ↓
-Complaint–Entity Graph Construction
-        ↓
-Fraud Network Detection
-        ↓
-Network Risk Scoring
-        ↓
-Prioritized Investigation
+## Quick Start & Installation
 
-## 1. Entity Extraction
+### 1. Prerequisites
+- **Python 3.10+** installed on your system.
 
-The entity extraction pipeline converts unstructured complaint narratives into structured fraud indicators.
+### 2. Setup Workspace
+Clone the repository (if not already cloned) and install the dependencies:
+```bash
+# Clone the repository
+git clone https://github.com/Kanishka0-4/fraud-network-intelligence.git
+cd fraud-network-intelligence
 
-Extracted entities include:
+# Install Python requirements
+pip install -r requirements.txt
+```
 
-- Phone numbers
-- UPI IDs
-- Bank account numbers
-- URLs
-- Reported monetary loss
+### 3. Configure Gemini API Key
+Create a `.env` file in the root directory and add your Gemini API Key:
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+*(If no API key is specified, the application automatically uses its local rule-based heuristic fallback engine so that all summary features continue to work offline).*
 
-Normalization is applied where appropriate to handle variations in identifier representation.
+### 4. Seed Database & Run Verification
+Run the verification suite to create the SQLite database, seed the initial 1,000 benchmark complaints, and run an end-to-end ingestion/re-clustering test:
+```bash
+python verify.py
+```
 
-The structured output is stored in:
+### 5. Launch the Web Server
+Start the FastAPI server:
+```bash
+python -m src.main
+```
 
-`data/processed/extracted_entities.csv`
+The server will initialize and watch for file updates on **`http://127.0.0.1:8000/`**. Open this URL in your web browser to access the investigator dashboard.
 
-## 2. Fraud Network Detection
-
-A graph-based approach is used to identify relationships between complaints.
-
-The graph contains two primary node types:
-
-- **Complaint nodes**
-- **Entity nodes**
-
-An edge connects a complaint to an entity when that entity appears in the complaint.
-
-For example:
-
-Complaint A → UPI X  
-Complaint B → UPI X  
-Complaint C → Bank Account Y
-
-Complaints connected through shared fraud infrastructure can form connected components representing potential coordinated fraud networks.
-
-The graph pipeline generates:
-
-- `network_nodes.csv`
-- `network_edges.csv`
-- `detected_networks.csv`
-- `network_summary.csv`
-
-## 3. Risk Scoring
-
-Detected graph components are assigned explainable investigative-priority scores.
-
-Risk scoring considers:
-
-- Number of linked complaints
-- Cumulative reported financial loss
-- Shared-entity connectivity
-- Infrastructure diversity
-
-Risk levels are categorized as:
-
-- LOW
-- MEDIUM
-- HIGH
-- CRITICAL
-
-Single-complaint components are treated separately from coordinated multi-complaint networks so that high individual financial loss is not automatically interpreted as evidence of network-level coordination.
-
-Risk scores represent **investigative priority**, not the probability that an individual or entity is criminal.
-
-Output:
-
-`data/processed/network_risk_scores.csv`
-
-## Dataset and Evaluation
-
-The source cybercrime dataset contains real complaint narratives and fraud-category information but does not provide verified ground-truth relationships identifying which complaints belong to the same coordinated fraud network.
-
-To enable quantitative network evaluation, a **realistic semi-synthetic benchmark of 1,000 complaint narratives** was constructed using real complaint text as the base.
-
-Known fraud-network relationships and structured fraud identifiers were overlaid while allowing variation in:
-
-- Identifier availability
-- Identifier representation
-- Partial evidence across complaints
-- Network sizes
-- Fraud-infrastructure reuse
-
-Ground-truth information is retained separately for evaluation and is not used by the network-detection algorithm during inference.
-
-The benchmark contains 12 known coordinated networks of varying sizes together with independent/noise cases.
-
-### Why Semi-Synthetic Evaluation?
-
-Real-world fraud-network ground truth is difficult to obtain because public complaint datasets generally do not identify which complaints have been verified as belonging to the same criminal operation.
-
-The semi-synthetic benchmark provides a known answer key, allowing precision, recall, and F1-score to be calculated objectively.
-
-Results should therefore be interpreted as **benchmark performance**, not as claims of universal real-world accuracy.
-
-## Evaluation Results
-
-### Entity Extraction
-
-| Entity Type | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| Phone Numbers | 1.0000 | 1.0000 | 1.0000 |
-| UPI IDs | 1.0000 | 1.0000 | 1.0000 |
-| Bank Accounts | 1.0000 | 1.0000 | 1.0000 |
-| URLs | 0.8107 | 0.8107 | 0.8107 |
-| Amounts | 1.0000 | 1.0000 | 1.0000 |
-
-These results are specific to the benchmark. Structured identifiers such as phone numbers, UPI IDs, and bank accounts were successfully handled by the implemented extraction and normalization rules, while heterogeneous URL representations presented a greater challenge.
-
-### Fraud Network Link Detection
-
-| Metric | Result |
-|---|---:|
-| Precision | **1.0000** |
-| Recall | **0.9117** |
-| F1 Score | **0.9538** |
-| True Positives | **4,401** |
-| False Positives | **0** |
-| False Negatives | **426** |
-
-The pipeline identified **12 coordinated multi-complaint networks**.
-
-The smallest network was partially reconstructed because not all expected relationships survived entity extraction and normalization, demonstrating the effect of incomplete or heterogeneous evidence on graph connectivity.
-
-### Risk Analysis
-
-The 12 detected coordinated networks were prioritized as:
-
-| Risk Level | Networks |
-|---|---:|
-| CRITICAL | 6 |
-| HIGH | 5 |
-| MEDIUM | 1 |
-
-The remaining graph components primarily represented individual complaints and were scored separately from coordinated network risk.
+---
 
 ## Project Structure
 
@@ -173,25 +78,20 @@ fraud-network-intelligence/
 │
 ├── data/
 │   └── processed/
-│       ├── fraud_network_realistic_1000.csv
-│       ├── fraud_network_realistic_ground_truth_1000.csv
-│       ├── fraud_network_realistic_ground_truth_links_1000.csv
-│       ├── extracted_entities.csv
-│       ├── network_nodes.csv
-│       ├── network_edges.csv
-│       ├── detected_networks.csv
-│       ├── network_summary.csv
-│       └── network_risk_scores.csv
+│       ├── fraud_network_realistic_1000.csv  # 1,000 complaint benchmark
+│       └── fraud_intelligence.db            # SQLite database file (auto-generated)
 │
 ├── src/
-│   ├── extraction/
-│   │   └── entity_extractor.py
-│   │
-│   ├── graph/
-│   │   └── fraud_network.py
-│   │
-│   └── risk/
-│       └── risk_scoring.py
+│   ├── database.py       # DB initialization & seeding scripts
+│   ├── pipeline.py       # Graph parsing, Gemini briefs & NetworkX clustering logic
+│   └── main.py           # FastAPI REST API endpoints
 │
-├── requirements.txt
-└── README.md
+├── static/               # Glassmorphic frontend dashboard
+│   ├── index.html        # App layout templates
+│   ├── style.css         # Custom animations & responsive design tokens
+│   └── app.js            # Leaflet, D3, Chart.js & API event bindings
+│
+├── requirements.txt      # Dependency list
+├── verify.py             # Pipeline validation & seed runner script
+└── README.md             # Project documentation
+```

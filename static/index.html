@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Intelligence Platform</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css?v=1827">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="logo-text">
+                    <span class="title-main">FRAUD</span>
+                    <span class="title-sub">INTELLIGENCE</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <button class="menu-btn active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="menu-btn" data-tab="network">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>Network Explorer</span>
+                </button>
+                <button class="menu-btn" data-tab="geospatial">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Geospatial Map</span>
+                </button>
+                <button class="menu-btn" data-tab="queue">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Investigation Queue</span>
+                </button>
+                <button class="menu-btn" data-tab="ingest">
+                    <i class="fa-solid fa-folder-plus"></i>
+                    <span>Ingest Complaint</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <i class="fa-solid fa-user-tie avatar"></i>
+                    <div class="user-info">
+                        <span class="username">Investigator</span>
+                        <span class="user-role">Lead Analyst</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1 id="page-title">Operational Overview</h1>
+                    <p id="page-subtitle" class="text-muted">Interactive cybercrime network analysis and priority ranking</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="refresh-data-btn">
+                        <i class="fa-solid fa-rotate"></i> Sync Data
+                    </button>
+                    <div class="system-status">
+                        <span class="status-indicator online"></span>
+                        <span class="status-label">SYS ACTIVE</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB: Dashboard -->
+            <section class="tab-pane active" id="tab-dashboard">
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span class="metric-title">Total Complaints</span>
+                            <i class="fa-solid fa-file-circle-exclamation metric-icon blue"></i>
+                        </div>
+                        <div class="metric-value" id="stat-total-complaints">-</div>
+                        <div class="metric-meta text-muted">Ingested cases</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span class="metric-title">Total Financial Loss</span>
+                            <i class="fa-solid fa-indian-rupee-sign metric-icon red"></i>
+                        </div>
+                        <div class="metric-value" id="stat-total-loss">₹ -</div>
+                        <div class="metric-meta text-muted">Defrauded amount</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span class="metric-title">Coordinated Networks</span>
+                            <i class="fa-solid fa-network-wired metric-icon orange"></i>
+                        </div>
+                        <div class="metric-value" id="stat-active-networks">-</div>
+                        <div class="metric-meta text-muted">Detected fraud rings</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-header">
+                            <span class="metric-title">Unique Entities</span>
+                            <i class="fa-solid fa-fingerprint metric-icon green"></i>
+                        </div>
+                        <div class="metric-value" id="stat-total-entities">-</div>
+                        <div class="metric-meta text-muted">Shared identifiers</div>
+                    </div>
+                </div>
+
+                <!-- Charts & Alerts Grid -->
+                <div class="dashboard-grid">
+                    <!-- Chart: Scam Types -->
+                    <div class="dashboard-card glass col-span-2">
+                        <div class="card-header">
+                            <h3>Scam Classification Breakdown</h3>
+                        </div>
+                        <div class="card-body chart-container">
+                            <canvas id="scamCategoryChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Chart: Risk Levels -->
+                    <div class="dashboard-card glass">
+                        <div class="card-header">
+                            <h3>Network Risk Distribution</h3>
+                        </div>
+                        <div class="card-body chart-container flex-center">
+                            <canvas id="riskDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card glass table-card margin-top">
+                    <div class="card-header flex-between" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px;">
+                        <h3>Latest Ingested Complaints</h3>
+                        <div class="search-box-container">
+                            <i class="fa-solid fa-magnifying-glass" style="left: 10px; font-size: 11px;"></i>
+                            <input type="text" id="dashboard-complaint-search" placeholder="Search ID, Category, Location..." style="padding: 4px 10px 4px 28px; width: 220px; font-size: 11px; border-radius: 12px;">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Category</th>
+                                        <th>Reported Loss</th>
+                                        <th>Location</th>
+                                        <th>Risk Score</th>
+                                        <th>Risk Level</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-complaints-tbody">
+                                    <!-- Populated dynamically -->
+                                    <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Network Explorer -->
+            <section class="tab-pane" id="tab-network">
+                <div class="network-explorer-layout">
+                    <!-- Graph Canvas Area -->
+                    <div class="graph-canvas-card glass">
+                        <div class="graph-toolbar">
+                            <div class="search-box-container">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="network-graph-search" placeholder="Search entity/complaint...">
+                            </div>
+                            <div class="graph-legend">
+                                <span class="legend-item"><span class="legend-dot complaint"></span> Complaint</span>
+                                <span class="legend-item"><span class="legend-dot phone"></span> Phone</span>
+                                <span class="legend-item"><span class="legend-dot upi"></span> UPI ID</span>
+                                <span class="legend-item"><span class="legend-dot bank"></span> Bank Acct</span>
+                                <span class="legend-item"><span class="legend-dot url"></span> URL</span>
+                            </div>
+                            <div class="graph-actions">
+                                <button class="btn btn-secondary btn-sm" id="btn-zoom-in"><i class="fa-solid fa-plus"></i></button>
+                                <button class="btn btn-secondary btn-sm" id="btn-zoom-out"><i class="fa-solid fa-minus"></i></button>
+                                <button class="btn btn-secondary btn-sm" id="btn-zoom-reset"><i class="fa-solid fa-arrows-to-eye"></i></button>
+                            </div>
+                        </div>
+                        <div id="d3-graph-container">
+                            <!-- SVG element generated dynamically -->
+                            <div class="graph-loading">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i> Rendering graph components...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graph Detail Sidebar -->
+                    <div class="graph-details-sidebar glass">
+                        <div id="graph-details-default" class="sidebar-details-state">
+                            <div class="text-center text-muted pad-top">
+                                <i class="fa-solid fa-diagram-project empty-state-icon"></i>
+                                <h4>Select a Node</h4>
+                                <p>Click on any Complaint or Entity node in the network to inspect its intelligence profile and linked assets.</p>
+                            </div>
+                        </div>
+                        <div id="graph-details-active" class="sidebar-details-state d-none">
+                            <div class="details-header">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div class="node-badge" id="details-node-badge" style="margin-bottom:0;">UPI</div>
+                                    <button class="btn btn-icon text-muted" id="btn-close-node-details" style="padding:0; cursor:pointer;">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                                <h3 id="details-node-title">support@axis</h3>
+                            </div>
+                            <div class="details-body">
+                                <div id="details-complaint-section" class="details-section d-none">
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Category:</span>
+                                        <span class="detail-val" id="details-comp-category">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Amount Lost:</span>
+                                        <span class="detail-val text-red" id="details-comp-amount">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Location:</span>
+                                        <span class="detail-val" id="details-comp-location">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Risk Score:</span>
+                                        <span class="detail-val" id="details-comp-risk-score">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Risk Level:</span>
+                                        <span class="detail-badge badge-critical" id="details-comp-risk-level">CRITICAL</span>
+                                    </div>
+                                    <div class="detail-row flex-col">
+                                        <span class="detail-lbl">Narrative Text:</span>
+                                        <p class="narrative-box" id="details-comp-narrative">-</p>
+                                    </div>
+                                    <div class="detail-row flex-col">
+                                        <span class="detail-lbl">AI Case Brief:</span>
+                                        <div class="narrative-box" id="details-comp-ai-summary" style="background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2); width: 100%; font-size: 13px; line-height: 1.6;">
+                                            Generating AI brief...
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="details-entity-section" class="details-section d-none">
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Identifier Type:</span>
+                                        <span class="detail-val" id="details-ent-type">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Identifier Value:</span>
+                                        <span class="detail-val code-val" id="details-ent-value">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-lbl">Degree Centrality:</span>
+                                        <span class="detail-val" id="details-ent-degree">-</span>
+                                    </div>
+                                    <div class="detail-row flex-col">
+                                        <span class="detail-lbl">Linked Complaints:</span>
+                                        <ul class="linked-complaints-list" id="details-ent-links">
+                                            <!-- Dynamically filled -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Geospatial Map -->
+            <section class="tab-pane" id="tab-geospatial">
+                <div class="map-layout">
+                    <div class="map-container-card glass">
+                        <div id="map"></div>
+                    </div>
+                    <div class="map-stats-panel glass">
+                        <h3>Geographic Hotspots</h3>
+                        <p class="text-muted">Live distribution mapping of fraud entities across cities.</p>
+                        <div class="map-list" id="map-cities-list">
+                            <!-- Populated with top cities -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Investigation Queue -->
+            <section class="tab-pane" id="tab-queue">
+                <!-- Search and Filters -->
+                <div class="filters-bar glass">
+                    <div class="filter-group">
+                        <label for="queue-search">Search Network/Entity</label>
+                        <div class="search-box-container">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="queue-search" placeholder="Search by Network ID or top entity...">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label for="queue-risk-filter">Risk Level</label>
+                        <select id="queue-risk-filter">
+                            <option value="ALL">All Risk Levels</option>
+                            <option value="CRITICAL">Critical Only</option>
+                            <option value="HIGH">High & Above</option>
+                            <option value="MEDIUM">Medium & Above</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="queue-sort">Sort By</label>
+                        <select id="queue-sort">
+                            <option value="risk_desc">Risk Score (High to Low)</option>
+                            <option value="complaints_desc">Complaint Count</option>
+                            <option value="loss_desc">Financial Loss</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Network List -->
+                <div class="dashboard-card glass margin-top">
+                    <div class="card-header flex-between">
+                        <h3>Active Fraud Networks</h3>
+                        <span class="text-muted" id="queue-networks-count">0 networks detected</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table selectable-table">
+                                <thead>
+                                    <tr>
+                                        <th>Network ID</th>
+                                        <th>Risk Score</th>
+                                        <th>Risk Level</th>
+                                        <th>Linked Complaints</th>
+                                        <th>Total Loss</th>
+                                        <th>Primary Suspect Entity</th>
+                                        <th>Type</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="queue-networks-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drawer/Panel for detailed Network Analysis -->
+                <div class="network-drawer glass d-none" id="network-detail-drawer">
+                    <div class="drawer-header">
+                        <div class="drawer-header-left">
+                            <h2 id="drawer-network-title">Network Details (NET_001)</h2>
+                            <span class="badge" id="drawer-network-risk-level">CRITICAL</span>
+                        </div>
+                        <button class="btn btn-icon text-white" id="btn-close-drawer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="drawer-body">
+                        <div class="drawer-grid">
+                            <!-- Left column: Metrics & AI summary -->
+                            <div class="drawer-column-left">
+                                <div class="dashboard-card glass bg-dark-50">
+                                    <div class="card-header">
+                                        <h3>Network Statistics</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Total Victims (Complaints):</span>
+                                            <span class="detail-val" id="drawer-stat-complaints">-</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Total Financial Loss:</span>
+                                            <span class="detail-val text-red" id="drawer-stat-loss">-</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Reused Identifiers:</span>
+                                            <span class="detail-val" id="drawer-stat-entities">-</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Scam Priority Index:</span>
+                                            <span class="detail-val" id="drawer-stat-score">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="dashboard-card glass bg-dark-50 margin-top">
+                                    <div class="card-header flex-between">
+                                        <h3>AI Case Summary</h3>
+                                        <button class="btn btn-secondary btn-xs" id="btn-regenerate-summary">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Regenerate
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="ai-summary-container" id="drawer-ai-summary">
+                                            <div class="summary-loading">
+                                                <i class="fa-solid fa-circle-notch fa-spin"></i> Generating case summary...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right column: Graph viz & Linked Complaints list -->
+                            <div class="drawer-column-right">
+                                <div class="dashboard-card glass bg-dark-50">
+                                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px;">
+                                        <h3>Cluster Sub-Graph</h3>
+                                        <div class="search-box-container" style="margin-left: 10px;">
+                                            <i class="fa-solid fa-magnifying-glass" style="left: 10px; font-size: 11px;"></i>
+                                            <input type="text" id="drawer-graph-search" placeholder="Search sub-node..." style="padding: 4px 10px 4px 28px; width: 140px; font-size: 11px; border-radius: 12px;">
+                                        </div>
+                                    </div>
+                                    <div class="card-body canvas-sm">
+                                        <div id="drawer-graph-container"></div>
+                                    </div>
+                                </div>
+
+                                <div class="dashboard-card glass bg-dark-50 margin-top">
+                                    <div class="card-header">
+                                        <h3>Linked Complaints narratives</h3>
+                                    </div>
+                                    <div class="card-body max-h-300">
+                                        <div class="complaints-list" id="drawer-complaints-list">
+                                            <!-- Dynamically filled -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </section>
+
+            <!-- TAB: Ingest Complaint -->
+            <section class="tab-pane" id="tab-ingest">
+                <div class="ingest-layout">
+                    <!-- Form Card -->
+                    <div class="ingest-card glass">
+                        <div class="card-header">
+                            <h3>Submit Cybercrime Complaint</h3>
+                            <p class="text-muted">Paste unstructured complaint narrative text below to parse entities and link them to networks.</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="ingest-form">
+                                <div class="form-group">
+                                    <label for="complaint-text-input">Narrative Details</label>
+                                    <textarea id="complaint-text-input" rows="8" placeholder="Enter detailed complaint report text... E.g., 'Received a call from FedEx agent on +91987...'" required></textarea>
+                                </div>
+                                <div class="form-actions pad-top">
+                                    <button type="submit" class="btn btn-primary" id="ingest-submit-btn">
+                                        <i class="fa-solid fa-square-plus"></i> Run Ingest Pipeline
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="alert alert-success d-none margin-top" id="ingest-success-alert">
+                                <i class="fa-solid fa-circle-check"></i> Ingested successfully! Created Complaint ID: <strong id="ingest-success-id">R0000</strong>. Networks and risk scoring recalculated.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CSV upload card -->
+                    <div class="ingest-card glass">
+                        <div class="card-header">
+                            <h3>Bulk CSV Upload</h3>
+                            <p class="text-muted">Select a CSV complaint file to import multiple complaints at once. Recalculation will occur after import completes.</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="bulk-upload-form">
+                                <div class="form-group">
+                                    <label class="file-upload-label">
+                                        <i class="fa-solid fa-cloud-arrow-up file-icon"></i>
+                                        <span class="file-text">Click to choose CSV file</span>
+                                        <input type="file" id="csv-file-input" accept=".csv" required>
+                                    </label>
+                                </div>
+                                <div class="form-actions pad-top">
+                                    <button type="submit" class="btn btn-secondary" id="upload-submit-btn">
+                                        <i class="fa-solid fa-upload"></i> Upload & Process
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="alert alert-success d-none margin-top" id="upload-success-alert">
+                                <i class="fa-solid fa-circle-check"></i> Bulk processing completed successfully! Processed <strong id="upload-success-count">0</strong> complaints.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Centered Modal for detailed Complaint Analysis -->
+    <div class="modal-overlay d-none" id="complaint-detail-modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <h2 id="complaint-modal-title" style="font-size: 18px; margin: 0; font-family: 'Outfit', sans-serif; font-weight: 700; color: #fff;">Complaint Details</h2>
+                    <span class="badge" id="complaint-modal-risk-level">CRITICAL</span>
+                </div>
+                <button class="btn btn-icon text-white" id="btn-close-complaint-modal" style="background: none; border: none; cursor: pointer; font-size: 18px;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px;">
+                <!-- Metadata Grid -->
+                <div class="dashboard-card glass bg-dark-50" style="padding: 16px; margin: 0;">
+                    <div class="detail-row">
+                        <span class="detail-lbl">Category:</span>
+                        <span class="detail-val" id="comp-modal-category">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-lbl">Reported Loss:</span>
+                        <span class="detail-val text-red" id="comp-modal-loss">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-lbl">Location:</span>
+                        <span class="detail-val" id="comp-modal-location">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-lbl">Risk Score:</span>
+                        <span class="detail-val" id="comp-modal-score">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-lbl">Coordinated Network:</span>
+                        <span class="detail-val" id="comp-modal-network" style="font-weight:700; color:#3b82f6;">-</span>
+                    </div>
+                </div>
+
+                <!-- Extracted Entities -->
+                <div class="dashboard-card glass bg-dark-50" style="padding: 16px; margin: 0;">
+                    <div class="card-header" style="border-bottom: none; padding: 0 0 10px 0;">
+                        <h3 style="font-size: 14px; margin: 0;">Extracted Suspect Indicators</h3>
+                    </div>
+                    <div class="card-body" id="comp-modal-entities" style="padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+                        <!-- E.g. Phone: ..., UPI: ... -->
+                    </div>
+                </div>
+
+                <!-- AI Case Brief -->
+                <div class="dashboard-card glass bg-dark-50" style="padding: 16px; margin: 0;">
+                    <div class="card-header flex-between" style="border-bottom: none; padding: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        <h3 style="font-size: 14px; margin: 0;">AI Case Brief</h3>
+                        <button class="btn btn-secondary btn-xs" id="btn-regenerate-modal-summary" style="padding: 2px 6px; font-size: 10px; border-radius: 6px;">
+                            <i class="fa-solid fa-arrows-rotate"></i> Regenerate
+                        </button>
+                    </div>
+                    <div class="card-body ai-summary-container" id="comp-modal-summary" style="padding: 0; font-size: 13px; line-height: 1.6;">
+                        <!-- AI Summary markdown -->
+                    </div>
+                </div>
+
+                <!-- Full Narrative -->
+                <div class="dashboard-card glass bg-dark-50" style="padding: 16px; margin: 0;">
+                    <div class="card-header" style="border-bottom: none; padding: 0 0 10px 0;">
+                        <h3 style="font-size: 14px; margin: 0;">Original Complaint text</h3>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="narrative-box" id="comp-modal-narrative" style="max-height: 200px; font-size: 13px; line-height: 1.5; width: 100%; overflow-y: auto;">
+                            <!-- Full text -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- D3.js and Leaflet Maps CDNs -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- App JavaScript -->
+    <script src="/static/app.js?v=1827"></script>
+</body>
+</html>
