@@ -186,6 +186,7 @@
                                 <span class="legend-item"><span class="legend-dot upi"></span> UPI ID</span>
                                 <span class="legend-item"><span class="legend-dot bank"></span> Bank Acct</span>
                                 <span class="legend-item"><span class="legend-dot url"></span> URL</span>
+                                <span class="legend-item"><span class="legend-dot voice_print" style="background: #fb7185; width: 10px; height: 10px; border-radius: 50%;"></span> Voice Print</span>
                             </div>
                             <div class="graph-actions">
                                 <button class="btn btn-secondary btn-sm" id="btn-zoom-in"><i class="fa-solid fa-plus"></i></button>
@@ -497,6 +498,37 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Voice recording ingest card -->
+                    <div class="ingest-card glass">
+                        <div class="card-header">
+                            <h3>Voice Recording Ingest (Speech AI)</h3>
+                            <p class="text-muted">Upload scam call audio. The system will transcribe it, check for spoofing/AI-clones, and ingest it into the graph database.</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="audio-upload-form">
+                                <div class="form-group">
+                                    <label class="file-upload-label" id="audio-file-label">
+                                        <i class="fa-solid fa-microphone file-icon" style="color: #ec4899;"></i>
+                                        <span class="file-text" id="audio-file-text">Click to choose Voice Recording (MP3/WAV)</span>
+                                        <input type="file" id="audio-file-input" accept=".mp3,.wav,.m4a,.ogg" required>
+                                    </label>
+                                </div>
+                                <div class="form-actions pad-top">
+                                    <button type="submit" class="btn btn-primary" id="audio-submit-btn">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Transcribe & Run Forensics
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="alert alert-success d-none margin-top" id="audio-success-alert" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                                <div><i class="fa-solid fa-circle-check"></i> Ingested successfully! ID: <strong id="audio-success-id">R0000</strong></div>
+                                <div style="font-size: 12px; margin-left: 24px; line-height: 1.5;">
+                                    - Voice Print ID: <strong id="audio-success-vp">-</strong><br/>
+                                    - Spoofing Score: <strong id="audio-success-score">-</strong> (<span id="audio-success-verdict">-</span>)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -536,6 +568,10 @@
                     <div class="detail-row">
                         <span class="detail-lbl">Coordinated Network:</span>
                         <span class="detail-val" id="comp-modal-network" style="font-weight:700; color:#3b82f6;">-</span>
+                    </div>
+                    <div class="detail-row" id="comp-modal-voice-row" style="display: none;">
+                        <span class="detail-lbl">Voice Forensic:</span>
+                        <span class="detail-val" id="comp-modal-voice-verdict" style="font-weight:700; color:#c084fc;">-</span>
                     </div>
                 </div>
 

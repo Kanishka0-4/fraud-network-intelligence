@@ -45,6 +45,7 @@ fraud-network-intelligence/
 ├── requirements.txt      # Pinned environment requirements
 ├── verify.py             # E2E integration test & database seed runner
 ├── DEVELOPER.md          # Comprehensive developer guide (schemas, scoring formulas)
+├── EVALUATION.md         # System evaluation metrics (accuracy, recall, lead time)
 └── README.md             # Project user guide
 ```
 
@@ -89,6 +90,7 @@ The server will initialize and watch for file updates on **`http://127.0.0.1:800
 
 ---
 
-## 📖 Developer Documentation
+## 📖 Documentation
 
-For detailed technical specifications, database schemas, graph resolution algorithms, risk formulas, and REST API shapes, please consult the **[DEVELOPER.md](file:///d:/coding/hacka/DEVELOPER.md)** document.
+* **[DEVELOPER.md](file:///d:/coding/hacka/DEVELOPER.md)**: Detailed technical specifications, database schemas, graph resolution algorithms, risk formulas, and REST API structures.
+* **[EVALUATION.md](file:///d:/coding/hacka/EVALUATION.md)**: System performance evaluations covering scam category precision, network detection lead times, false positive rate metrics, and evidence admissibility.

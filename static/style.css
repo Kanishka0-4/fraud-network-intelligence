@@ -1136,6 +1136,11 @@ code, .code-val {
     border: 1px solid rgba(20, 184, 166, 0.3) !important;
     color: #2dd4bf !important;
 }
+.badge-voice_print {
+    background: rgba(244, 63, 94, 0.15) !important;
+    border: 1px solid rgba(244, 63, 94, 0.3) !important;
+    color: #fb7185 !important;
+}
 
 /* Modal popup styles */
 .modal-overlay {

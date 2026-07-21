@@ -42,6 +42,47 @@ def ingest_complaint(req: IngestRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.post("/api/complaints/ingest-audio")
+async def ingest_audio(file: UploadFile = File(...)):
+    if not file.filename.lower().endswith((".mp3", ".wav", ".m4a", ".ogg")):
+        raise HTTPException(status_code=400, detail="Unsupported audio file format.")
+    
+    try:
+        content = await file.read()
+        from src.pipeline import transcribe_and_analyze_audio
+        
+        # 1. Transcribe & run voice analytics
+        analysis = transcribe_and_analyze_audio(content, file.filename)
+        transcript = analysis["transcript"]
+        voice_print = analysis["voice_print_id"]
+        spoof_score = analysis["spoof_score"]
+        verdict = analysis["verdict"]
+        
+        # 2. Ingest complaint using the transcript and link the voice print entity!
+        cid = process_complaint(transcript, voice_print=voice_print)
+        
+        # 3. Add synthetic score/verdict data to the database row for case briefing reference
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE complaints 
+            SET sub_category = ?, risk_explanation = ? 
+            WHERE complaint_id = ?
+        """, (verdict, f"Speech AI Audit: Spoof Score {spoof_score}% ({verdict})", cid))
+        conn.commit()
+        conn.close()
+        
+        return {
+            "status": "success",
+            "complaint_id": cid,
+            "transcript": transcript,
+            "voice_print_id": voice_print,
+            "spoof_score": spoof_score,
+            "verdict": verdict
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Audio ingestion failed: {str(e)}")
+
 @app.post("/api/complaints/upload")
 async def upload_csv(file: UploadFile = File(...)):
     if not file.filename.endswith(".csv"):

@@ -445,6 +445,7 @@ function drawD3Graph(container, data) {
                     case 'upi': return '#ec4899';
                     case 'bank_account': return '#3b82f6';
                     case 'url': return '#14b8a6';
+                    case 'voice_print': return '#fb7185';
                     default: return '#9ca3af';
                 }
             }
@@ -991,6 +992,7 @@ function drawDrawerSubGraph(container, data) {
                 case 'upi': return '#ec4899';
                 case 'bank_account': return '#3b82f6';
                 case 'url': return '#14b8a6';
+                case 'voice_print': return '#fb7185';
                 default: return '#9ca3af';
             }
         });
@@ -1151,6 +1153,67 @@ function initIngestForms() {
             uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i> Upload & Process';
         }
     };
+
+    // Audio Upload Form
+    const audioForm = document.getElementById('audio-upload-form');
+    if (audioForm) {
+        const audioBtn = document.getElementById('audio-submit-btn');
+        const audioInput = document.getElementById('audio-file-input');
+        const audioAlert = document.getElementById('audio-success-alert');
+        const audioSuccessId = document.getElementById('audio-success-id');
+        const audioSuccessVp = document.getElementById('audio-success-vp');
+        const audioSuccessScore = document.getElementById('audio-success-score');
+        const audioSuccessVerdict = document.getElementById('audio-success-verdict');
+
+        audioInput.onchange = () => {
+            const labelText = document.getElementById('audio-file-text');
+            if (audioInput.files.length > 0) {
+                labelText.textContent = `Selected: ${audioInput.files[0].name}`;
+            }
+        };
+
+        audioForm.onsubmit = async (e) => {
+            e.preventDefault();
+            if (audioInput.files.length === 0) return;
+
+            audioBtn.disabled = true;
+            audioBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing Speech AI...';
+            audioAlert.classList.add('d-none');
+
+            const formData = new FormData();
+            formData.append('file', audioInput.files[0]);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/complaints/ingest-audio`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!res.ok) throw new Error(await res.text());
+
+                const data = await res.json();
+                
+                audioSuccessId.textContent = data.complaint_id;
+                audioSuccessVp.textContent = data.voice_print_id;
+                audioSuccessScore.textContent = `${data.spoof_score}%`;
+                audioSuccessVerdict.textContent = data.verdict;
+                
+                audioAlert.classList.remove('d-none');
+                audioInput.value = '';
+                document.getElementById('audio-file-text').textContent = 'Click to choose Voice Recording (MP3/WAV)';
+
+                // Sync database stats and reload dashboard
+                syncData();
+
+            } catch (err) {
+                console.error(err);
+                alert('Audio ingestion failed: ' + err.message);
+            } finally {
+                audioBtn.disabled = false;
+                audioBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Transcribe & Run Forensics';
+            }
+        };
+    }
 }
 
 async function openComplaintModal(cid) {
@@ -1180,6 +1243,15 @@ async function openComplaintModal(cid) {
         document.getElementById('comp-modal-loss').textContent = '₹' + Number(comp.amount).toLocaleString();
         document.getElementById('comp-modal-location').textContent = comp.location || 'Unknown';
         document.getElementById('comp-modal-score').textContent = comp.risk_score + ' / 100';
+
+        const voiceRow = document.getElementById('comp-modal-voice-row');
+        const voiceVerdict = document.getElementById('comp-modal-voice-verdict');
+        if (comp.sub_category && (comp.sub_category.includes('SPOOF') || comp.sub_category.includes('CLONE') || comp.sub_category.includes('VOICE'))) {
+            voiceVerdict.textContent = comp.sub_category;
+            voiceRow.style.display = 'flex';
+        } else {
+            voiceRow.style.display = 'none';
+        }
         
         const netEl = document.getElementById('comp-modal-network');
         if (comp.network_id) {

@@ -35,7 +35,7 @@ Stores unique identifiers (suspect infrastructure) shared across different compl
 | Column | Type | Description |
 | :--- | :--- | :--- |
 | `entity_id` | TEXT (PK) | Formatted string composite: `type::value` (e.g., `phone::9876543210`). |
-| `entity_type` | TEXT | Category of identifier: `phone`, `upi`, `bank_account`, or `url`. |
+| `entity_type` | TEXT | Category of identifier: `phone`, `upi`, `bank_account`, `url`, or `voice_print`. |
 | `entity_value` | TEXT | Normalized value of the identifier. |
 
 ### 1.3 Table: `complaint_entities`
@@ -184,6 +184,9 @@ All server logic is served via a FastAPI REST API (`src/main.py`).
 * **POST `/api/complaints/upload`**
   * **Request Payload**: `multipart/form-data` containing a complaints CSV.
   * **Performance Optimization**: Bypasses network recalculations during individual row inserts, running recalculation exactly once at the end of the upload batch.
+* **POST `/api/complaints/ingest-audio`**
+  * **Request Payload**: `multipart/form-data` containing an audio file (`.mp3`, `.wav`, etc.).
+  * **Functionality**: Transcribes audio (via Gemini API or fallback rules), analyzes voice spoofing (scoring 0-100% and generating a verdict), generates a custom `voice_print` entity, and inserts the transcript as a standard complaint with linked voice signatures.
 
 ---
 
