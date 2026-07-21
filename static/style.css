@@ -246,7 +246,21 @@ code, .code-val {
 .status-indicator.online {
     background-color: var(--color-low);
     box-shadow: 0 0 8px var(--color-low);
+    animation: status-pulse 2s infinite;
 }
+
+@keyframes status-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
 
 .status-label {
     font-size: 11px;
@@ -444,19 +458,20 @@ code, .code-val {
 }
 
 .data-table th {
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.5px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--border-color);
 }
 
 .data-table tbody tr {
-    transition: background-color var(--transition-speed);
+    transition: all 0.2s ease;
 }
 
 .data-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(255, 255, 255, 0.035);
 }
 
 .selectable-table tbody tr {
@@ -851,6 +866,7 @@ code, .code-val {
 
 .filter-group select:focus, .filter-group input:focus {
     border-color: var(--color-blue);
+    box-shadow: 0 0 8px var(--color-blue-glow);
 }
 
 /* Drawer Component style */

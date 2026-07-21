@@ -9,6 +9,8 @@ from pathlib import Path
 from src.database import get_db_connection
 
 # Initialize Gemini
+import warnings
+warnings.filterwarnings("ignore", category=FutureWarning)
 import google.generativeai as genai
 api_key = os.environ.get("GEMINI_API_KEY")
 if not api_key:

@@ -1,44 +1,62 @@
 # Fraud Network Intelligence Platform
 
-An intelligent fraud investigation platform for identifying and analyzing coordinated fraud networks from cybercrime complaint data. 
+An intelligent, interactive fraud investigation platform designed to identify, analyze, and prioritize coordinated cybercrime networks from unstructured complaint narratives.
 
-The project transforms unstructured complaint narratives into structured, linked fraud intelligence by parsing suspicous infrastructure (phones, UPIs, bank accounts, and URLs), constructing graph-based networks, and presenting them in a premium glassmorphic investigator dashboard with Gemini AI-generated summaries and case briefs.
-
----
-
-## Architecture & Features
-
-1. **Unified Graph Processing Pipeline (`src/pipeline.py`)**:
-   - Parses phone numbers, UPI IDs, bank accounts, and URLs using regex and sanitization rules.
-   - Leverages **Gemini API** (`gemini-3.5-flash`) for category classification, impersonated authority extraction, and on-demand complaint summaries.
-   - Builds real-time connectivity graphs (using NetworkX) to group complaints with shared infrastructure.
-   - Computes prioritize risk scoring (scoring from 0 to 100) categorization into `LOW`, `MEDIUM`, `HIGH`, or `CRITICAL` risk networks.
-   
-2. **REST Web Server (`src/main.py`)**:
-   - Built with **FastAPI** to serve the single-page application and expose network analytical endpoints.
-   - `/api/dashboard/stats`: Returns aggregated platform metrics (total loss, cases, networks, entities).
-   - `/api/networks`: Lists detected fraud networks.
-   - `/api/networks/{id}`: Detailed view of a network (risk explanation, connected complaints, shared entities).
-   - `/api/complaints/{id}`: Complaint detail API with on-demand generated and cached AI Case Briefs.
-   - `/api/complaints/ingest`: Processes single complaint text inputs.
-   - `/api/complaints/upload`: Bulk CSV processing pipeline.
-
-3. **Investigator Dashboard (`static/`)**:
-   - **Main Dashboard**: Metric KPI counters, category distribution graphs, and a real-time table of recent complaints with multi-field searching (filtering by ID, category, or location) and a Delete action.
-   - **Network Explorer**: Interactive D3.js force-directed graph depicting top multi-complaint coordination rings. Clicking nodes reveals narrative descriptions and their individual AI Case Brief popup cards.
-   - **Geospatial map**: Leaflet.js interactive maps showing geospatial clustering of cases based on location narratives.
-   - **Investigation Queue**: Tabular list of fraud clusters sorted by risk score. Displays AI operational patterns, freeze actions, and sub-graphs inside slide-out drawers.
-   - **Ingest Form**: Web interface for submitting new narratives or uploading bulk CSV datasets.
+The platform transforms raw text narratives into linked intelligence by automatically parsing suspicious infrastructure indicators (phone numbers, UPI IDs, bank accounts, and URLs), establishing graph-based relationship clusters, and visualizing them in a high-fidelity glassmorphic investigator dashboard complete with Gemini AI-generated summaries and briefs.
 
 ---
 
-## Quick Start & Installation
+## 🚀 Key Features
+
+* **Unified Graph Resolution Engine**: Leverages NetworkX to dynamically group individual complaints into disjoint subgraphs (networks) based on shared infrastructure indicators.
+* **Prioritized Threat Scoring**: Computes dynamic risk indexes (0 to 100) categorization into `LOW`, `MEDIUM`, `HIGH`, or `CRITICAL` risk tiers to highlight active syndicates.
+* **Dual-Engine Semantic Extractor**: Extracts categories, entities, and locations using Gemini API (`gemini-3.5-flash`) with a rule-based offline fallback engine.
+* **Premium Glassmorphic Investigator Dashboard**:
+  * **Operational Overview**: Metric KPIs, live category breakdowns, and a real-time table of recent complaints with multi-field search and deletion controls.
+  * **Network Explorer**: Interactive D3.js force-directed graph depicting shared entities. Click on nodes to load narratives and AI briefings.
+  * **Geospatial Map**: Leaflet.js interactive maps showing geospatial clustering based on resolved coordinates.
+  * **Investigation Queue**: Threat list sorted by risk score with operational sliding drawer profiles.
+  * **Ingest Form**: Ingest single narrative reports or upload bulk CSV datasets with optimized database writes.
+
+---
+
+## 📂 Project Architecture
+
+```text
+fraud-network-intelligence/
+│
+├── data/
+│   └── processed/
+│       ├── fraud_network_realistic_1000.csv  # 1,000 complaint benchmark dataset
+│       ├── extracted_entities.csv            # Pre-seeded indicators
+│       ├── detected_networks.csv             # Pre-seeded clusters
+│       └── fraud_intelligence.db            # SQLite database file (auto-generated)
+│
+├── src/
+│   ├── database.py       # SQLite schemas, connection factory & benchmark seeding
+│   ├── pipeline.py       # Regular expressions, Gemini extraction, & NetworkX clustering
+│   └── main.py           # FastAPI REST API serving dashboards and data endpoints
+│
+├── static/               # Glassmorphic frontend dashboard
+│   ├── index.html        # Single-page template structures
+│   ├── style.css         # Modern styling rules, custom scrollbars, animations
+│   └── app.js            # Leaflet, D3, Chart.js & state handling logic
+│
+├── requirements.txt      # Pinned environment requirements
+├── verify.py             # E2E integration test & database seed runner
+├── DEVELOPER.md          # Comprehensive developer guide (schemas, scoring formulas)
+└── README.md             # Project user guide
+```
+
+---
+
+## 🛠️ Quick Start & Installation
 
 ### 1. Prerequisites
 - **Python 3.10+** installed on your system.
 
-### 2. Setup Workspace
-Clone the repository (if not already cloned) and install the dependencies:
+### 2. Workspace Setup
+Clone the repository and install the dependencies:
 ```bash
 # Clone the repository
 git clone https://github.com/Kanishka0-4/fraud-network-intelligence.git
@@ -71,27 +89,6 @@ The server will initialize and watch for file updates on **`http://127.0.0.1:800
 
 ---
 
-## Project Structure
+## 📖 Developer Documentation
 
-```text
-fraud-network-intelligence/
-│
-├── data/
-│   └── processed/
-│       ├── fraud_network_realistic_1000.csv  # 1,000 complaint benchmark
-│       └── fraud_intelligence.db            # SQLite database file (auto-generated)
-│
-├── src/
-│   ├── database.py       # DB initialization & seeding scripts
-│   ├── pipeline.py       # Graph parsing, Gemini briefs & NetworkX clustering logic
-│   └── main.py           # FastAPI REST API endpoints
-│
-├── static/               # Glassmorphic frontend dashboard
-│   ├── index.html        # App layout templates
-│   ├── style.css         # Custom animations & responsive design tokens
-│   └── app.js            # Leaflet, D3, Chart.js & API event bindings
-│
-├── requirements.txt      # Dependency list
-├── verify.py             # Pipeline validation & seed runner script
-└── README.md             # Project documentation
-```
+For detailed technical specifications, database schemas, graph resolution algorithms, risk formulas, and REST API shapes, please consult the **[DEVELOPER.md](file:///d:/coding/hacka/DEVELOPER.md)** document.
