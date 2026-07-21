@@ -4,3 +4,10 @@ scikit-learn
 networkx
 matplotlib
 tqdm
+
+fastapi
+uvicorn
+python-multipart
+
+google-generativeai
+python-dotenv
